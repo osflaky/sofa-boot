@@ -4,19 +4,17 @@
 name: Build And Test
 
 on:
-  push:
-    branches:
-      - '**'
-  pull_request:
-    branches:
-      - '**'
-
+- push
 jobs:
   build:
-    runs-on: ubuntu-22.04
+    runs-on: ${{ matrix.os }}
     strategy:
       matrix:
         jdk: [17, 21]
+        os:
+        - ubuntu-latest
+        - macos-latest
+        - windows-latest
     steps:
     - uses: actions/checkout@v4
     - name: Set up JDK
@@ -25,14 +23,9 @@ jobs:
         distribution: 'temurin'
         java-version: ${{ matrix.jdk }}
     - name: Install Zookeeper
-      run: echo "Install Zookeeper 3.5.6"
-        && wget https://archive.apache.org/dist/zookeeper/zookeeper-3.5.6/apache-zookeeper-3.5.6-bin.tar.gz
-        && tar -zxf apache-zookeeper-3.5.6-bin.tar.gz
-        && mv apache-zookeeper-3.5.6-bin/conf/zoo_sample.cfg apache-zookeeper-3.5.6-bin/conf/zoo.cfg
-        && /bin/bash apache-zookeeper-3.5.6-bin/bin/zkServer.sh start
+      run: echo "Install Zookeeper 3.5.6" && wget https://archive.apache.org/dist/zookeeper/zookeeper-3.5.6/apache-zookeeper-3.5.6-bin.tar.gz && tar -zxf apache-zookeeper-3.5.6-bin.tar.gz && mv apache-zookeeper-3.5.6-bin/conf/zoo_sample.cfg apache-zookeeper-3.5.6-bin/conf/zoo.cfg && /bin/bash apache-zookeeper-3.5.6-bin/bin/zkServer.sh start
     - name: Build with Maven
-      run: mvn clean install -B -V
-        && sh ./tools/check_format.sh
+      run: mvn clean install -B -V && sh ./tools/check_format.sh
     - name: Codecov
       uses: codecov/codecov-action@v4
       with:
